@@ -1,6 +1,4 @@
 # app.py
-# Flask web application for Brain Tumor FL project
-
 import os
 import json
 import torch
@@ -13,56 +11,25 @@ matplotlib.use('Agg')
 
 app = Flask(__name__)
 
-# ─────────────────────────────────────────
-# DEVICE
-# ─────────────────────────────────────────
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 print(f'Flask app using device: {device}')
 
-# ─────────────────────────────────────────
-# LOAD TRAINED MODEL
-# ─────────────────────────────────────────
 def load_model():
     from model import get_model
-
     model = get_model(device)
     weights_path = 'logs/global_weights.npy'
-
     if os.path.exists(weights_path):
-        print('Loading FL trained weights from global_weights.npy...')
-
-        # Load numpy arrays saved by server.py after each FL round
-        ndarrays = np.load(
-            weights_path,
-            allow_pickle=True
-        )
-
-        # Pair layer names with loaded numpy arrays
-        params_dict = zip(
-            model.state_dict().keys(),
-            ndarrays
-        )
-
-        # Convert numpy arrays → PyTorch tensors
-        state_dict = {
-            k: torch.tensor(v)
-            for k, v in params_dict
-        }
-
-        # Load into model
+        print('Loading FL trained weights...')
+        ndarrays = np.load(weights_path, allow_pickle=True)
+        params_dict = zip(model.state_dict().keys(), ndarrays)
+        state_dict = {k: torch.tensor(v) for k, v in params_dict}
         model.load_state_dict(state_dict, strict=True)
         print('FL weights loaded successfully!')
-
     else:
         print('WARNING: logs/global_weights.npy not found!')
-        print('Run FL training first (python server.py + clients)')
-        print('Using pretrained ImageNet weights only — predictions will be poor')
-
     model.eval()
     return model
 
-
-# Load model once when Flask starts
 try:
     model = load_model()
     MODEL_LOADED = True
@@ -71,12 +38,6 @@ except Exception as e:
     print(f'Model load error: {e}')
     MODEL_LOADED = False
 
-
-# ─────────────────────────────────────────
-# CLASS DEFINITIONS
-# ─────────────────────────────────────────
-# Order MUST match training folder order (alphabetical)
-# glioma=0, meningioma=1, notumor=2, pituitary=3
 CLASS_NAMES = ['Glioma', 'Meningioma', 'No Tumor', 'Pituitary']
 
 CLASS_DESCRIPTIONS = {
@@ -93,10 +54,6 @@ CLASS_COLORS = {
     'Pituitary' : '#63b3ed'
 }
 
-# ─────────────────────────────────────────
-# IMAGE TRANSFORM
-# Must match exactly what was used during training
-# ─────────────────────────────────────────
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
@@ -107,10 +64,6 @@ transform = transforms.Compose([
 ])
 
 
-# ─────────────────────────────────────────
-# ROUTES
-# ─────────────────────────────────────────
-
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -118,58 +71,74 @@ def index():
 
 @app.route('/predict', methods=['POST'])
 def predict():
-    """
-    Receives uploaded MRI image.
-    Returns prediction + confidence scores as JSON.
-    """
     if not MODEL_LOADED:
-        return jsonify({
-            'error': 'Model not loaded. Run FL training first.'
-        }), 500
-
+        return jsonify({'error': 'Model not loaded. Run FL training first.'}), 500
     if 'file' not in request.files:
         return jsonify({'error': 'No file uploaded'}), 400
-
     file = request.files['file']
     if file.filename == '':
         return jsonify({'error': 'No file selected'}), 400
-
     try:
-        # Open image and convert to RGB
-        # (MRI scans sometimes come as grayscale — RGB handles both)
         img = Image.open(file.stream).convert('RGB')
-
-        # Apply same transforms used during training
         img_tensor = transform(img).unsqueeze(0).to(device)
-
-        # Run inference — no gradient needed
         with torch.no_grad():
             outputs = model(img_tensor)
-
-            # Softmax converts raw scores to probabilities (sum=1)
             probabilities = torch.nn.functional.softmax(outputs, dim=1)
-
-            # Get highest probability class
             confidence, predicted = probabilities.max(1)
-
-        # Build response
         pred_idx   = predicted.item()
         pred_class = CLASS_NAMES[pred_idx]
         pred_conf  = confidence.item() * 100
         all_probs  = probabilities[0].tolist()
-
         return jsonify({
-            'prediction'       : pred_class,
-            'confidence'       : round(pred_conf, 2),
-            'description'      : CLASS_DESCRIPTIONS[pred_class],
-            'color'            : CLASS_COLORS[pred_class],
-            'all_probabilities': {
+            'prediction'        : pred_class,
+            'confidence'        : round(pred_conf, 2),
+            'description'       : CLASS_DESCRIPTIONS[pred_class],
+            'color'             : CLASS_COLORS[pred_class],
+            'all_probabilities' : {
+                CLASS_NAMES[i]: round(all_probs[i] * 100, 2)
+                for i in range(len(CLASS_NAMES))
+            }
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/explain', methods=['POST'])
+def explain():
+    if not MODEL_LOADED:
+        return jsonify({'error': 'Model not loaded. Run FL training first.'}), 500
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'error': 'No file selected'}), 400
+    try:
+        from explain import explain_prediction
+        img_pil = Image.open(file.stream).convert('RGB')
+        img_tensor = transform(img_pil).unsqueeze(0).to(device)
+        with torch.no_grad():
+            outputs       = model(img_tensor)
+            probabilities = torch.nn.functional.softmax(outputs, dim=1)
+            confidence, predicted = probabilities.max(1)
+        pred_idx   = predicted.item()
+        pred_class = CLASS_NAMES[pred_idx]
+        pred_conf  = confidence.item() * 100
+        all_probs  = probabilities[0].tolist()
+        explanations = explain_prediction(model, img_pil, pred_idx, device)
+        return jsonify({
+            'prediction'        : pred_class,
+            'confidence'        : round(pred_conf, 2),
+            'description'       : CLASS_DESCRIPTIONS[pred_class],
+            'color'             : CLASS_COLORS[pred_class],
+            'all_probabilities' : {
                 CLASS_NAMES[i]: round(all_probs[i] * 100, 2)
                 for i in range(len(CLASS_NAMES))
             },
-            'model_loaded_from': 'FL trained weights (global_weights.npy)'
+            'gradcam'           : explanations.get('gradcam'),
+            'shap'              : explanations.get('shap'),
+            'gradcam_error'     : explanations.get('gradcam_error'),
+            'shap_error'        : explanations.get('shap_error'),
         })
-
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -181,7 +150,6 @@ def results():
 
 @app.route('/api/results')
 def api_results():
-    """Returns all strategy results as JSON for charts."""
     results_files = {
         'FedAvg' : 'logs/results.json',
         'FedProx': 'logs/fedprox_results.json',
@@ -202,29 +170,20 @@ def about():
 
 @app.route('/health')
 def health():
-    """Health check endpoint — useful for Docker."""
     return jsonify({
-        'status'      : 'running',
-        'model_loaded': MODEL_LOADED,
-        'device'      : str(device),
-        'weights_exist': os.path.exists('logs/global_weights.npy')
+        'status'        : 'running',
+        'model_loaded'  : MODEL_LOADED,
+        'device'        : str(device),
+        'weights_exist' : os.path.exists('logs/global_weights.npy')
     })
 
 
-# ─────────────────────────────────────────
-# RUN
-# ─────────────────────────────────────────
 if __name__ == '__main__':
     print('\n' + '='*50)
-    print('  BRAIN TUMOR FL — FLASK UI')
+    print('  BRAIN TUMOR FL -- FLASK UI')
     print(f'  Device       : {device}')
     print(f'  Model loaded : {MODEL_LOADED}')
     print(f'  Weights exist: {os.path.exists("logs/global_weights.npy")}')
     print('='*50)
     print('\nOpen http://localhost:5000 in your browser\n')
-
-    app.run(
-        host='0.0.0.0',
-        port=5000,
-        debug=False
-    )
+    app.run(host='0.0.0.0', port=5000, debug=False)

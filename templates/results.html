@@ -30,16 +30,16 @@ tr:hover td { background: #1a2332; }
 <div class="card">
     <div class="results-grid">
         <div class="metric">
-            <div class="metric-value">93.71%</div>
-            <div class="metric-label">Best Accuracy (Round 9)</div>
+            <div class="metric-value" id="m-best">--</div>
+            <div class="metric-label" id="m-best-label">Best Accuracy</div>
         </div>
         <div class="metric">
-            <div class="metric-value">91.45%</div>
-            <div class="metric-label">Average Accuracy</div>
+            <div class="metric-value" id="m-avg">--</div>
+            <div class="metric-label" id="m-avg-label">Average Accuracy</div>
         </div>
         <div class="metric">
-            <div class="metric-value">10</div>
-            <div class="metric-label">FL Rounds</div>
+            <div class="metric-value" id="m-final">--</div>
+            <div class="metric-label" id="m-rounds-label">Final Round Accuracy</div>
         </div>
     </div>
 </div>
@@ -76,12 +76,37 @@ tr:hover td { background: #1a2332; }
 async function loadResults() {
     const response = await fetch('/api/results');
     const data = await response.json();
-    if (!data.FedAvg) return;
+
+    if (!data.FedAvg || !data.FedAvg.accuracy || data.FedAvg.accuracy.length === 0) {
+        document.querySelector('.results-grid').innerHTML =
+            '<p style="color:#fc8181">No results found. Check that logs/results.json exists ' +
+            'and that app.py is run from the Project2 folder.</p>';
+        return;
+    }
+
     const r = data.FedAvg;
     const rounds = r.rounds;
     const accuracy = r.accuracy;
     const loss = r.loss;
 
+    // ---- Summary cards: computed from ALL rounds in results.json ----
+    const best = Math.max(...accuracy);
+    const bestRound = rounds[accuracy.indexOf(best)];
+    const avg = accuracy.reduce((a, b) => a + b, 0) / accuracy.length;
+    const final = accuracy[accuracy.length - 1];
+
+    document.getElementById('m-best').textContent = best.toFixed(2) + '%';
+    document.getElementById('m-best-label').textContent =
+        'Best Accuracy (Round ' + bestRound + ' of ' + rounds.length + ')';
+    document.getElementById('m-avg').textContent = avg.toFixed(2) + '%';
+    document.getElementById('m-avg-label').textContent =
+        'Average Accuracy (' + rounds.length + ' rounds)';
+    document.getElementById('m-final').textContent = final.toFixed(2) + '%';
+    document.getElementById('m-rounds-label').textContent =
+        'Final Round Accuracy (Round ' + rounds[rounds.length - 1] + ')';
+
+    // ---- Charts ----
+    const yMin = Math.floor(Math.min(...accuracy) / 2) * 2 - 2;
     new Chart(document.getElementById('accuracy-chart'), {
         type: 'line',
         data: {
@@ -103,7 +128,8 @@ async function loadResults() {
             plugins: { legend: { labels: { color: '#a0aec0' } } },
             scales: {
                 x: { ticks: { color: '#718096' }, grid: { color: '#2d3748' } },
-                y: { ticks: { color: '#718096' }, grid: { color: '#2d3748' }, min: 80, max: 100 }
+                y: { ticks: { color: '#718096' }, grid: { color: '#2d3748' },
+                     min: yMin, max: 100 }
             }
         }
     });
@@ -134,15 +160,16 @@ async function loadResults() {
         }
     });
 
-    const best = Math.max(...accuracy);
+    // ---- Table ----
     const tbody = document.getElementById('results-table');
-    rounds.forEach((r, i) => {
+    tbody.innerHTML = '';
+    rounds.forEach((rnd, i) => {
         const isBest = accuracy[i] === best;
         tbody.innerHTML += `
             <tr>
-                <td>${r}</td>
-                <td class="${isBest ? 'best' : ''}">${accuracy[i]}% ${isBest ? '⭐' : ''}</td>
-                <td>${loss[i]}</td>
+                <td>${rnd}</td>
+                <td class="${isBest ? 'best' : ''}">${accuracy[i].toFixed(2)}% ${isBest ? '⭐' : ''}</td>
+                <td>${loss[i].toFixed(4)}</td>
                 <td><span style="color:#1D9E75">✓ Complete</span></td>
             </tr>`;
     });

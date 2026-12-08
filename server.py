@@ -9,7 +9,7 @@ import os
 # ─────────────────────────────────────────
 # CONFIGURATION
 # ─────────────────────────────────────────
-NUM_ROUNDS  = 10
+NUM_ROUNDS  = 20
 MIN_CLIENTS = 3
 NUM_CLIENTS = 3
 
@@ -154,6 +154,7 @@ if __name__ == '__main__':
         min_evaluate_clients=MIN_CLIENTS,
         min_available_clients=MIN_CLIENTS,
         evaluate_metrics_aggregation_fn=weighted_average,
+        on_fit_config_fn=lambda r: {"local_epochs": 2},
     )
 
     fl.server.start_server(

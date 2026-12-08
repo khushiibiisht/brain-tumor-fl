@@ -141,7 +141,7 @@ def test(model, dataloader, device):
 # Loads MRI images from a folder
 # Applies transforms to prepare for ResNet-18
 # ─────────────────────────────────────────
-def get_dataloader(data_dir, batch_size=16, shuffle=True):
+def get_dataloader(data_dir, batch_size=32, shuffle=True):
     """
     Loads images from a folder and returns a DataLoader.
 

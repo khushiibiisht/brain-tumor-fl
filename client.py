@@ -99,11 +99,12 @@ class BrainTumorClient(fl.client.NumPyClient):
         self.set_parameters(parameters)
 
         # Step 2: Train locally for 1 epoch
+        local_epochs = config.get("local_epochs", 1)
         loss, acc = train(
             self.model,
             self.train_loader,
             self.device,
-            epochs=1
+            epochs=local_epochs
         )
 
         print(f'[Client {self.client_id}] '

@@ -3,73 +3,142 @@
 
 {% block extra_css %}
 <style>
-.hero { text-align: center; padding: 40px 0 20px; }
-.hero h1 { font-size: 32px; color: #fff; margin-bottom: 8px; }
-.hero p { color: #718096; font-size: 16px; }
+.hero { text-align:center; padding:40px 0 20px; }
+.hero h1 { font-size:32px; color:#fff; margin-bottom:8px; }
+.hero p { color:#718096; font-size:16px; }
+
 .stats-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin: 24px 0;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin:24px 0;
 }
 .stat-card {
-    background: #1a1d2e;
-    border: 1px solid #2d3748;
-    border-radius: 10px;
-    padding: 20px;
-    text-align: center;
+    background:#1a1d2e;
+    border:1px solid #2d3748;
+    border-radius:10px;
+    padding:20px;
+    text-align:center;
 }
-.stat-value { font-size: 28px; font-weight: 700; color: #1D9E75; }
-.stat-label { font-size: 13px; color: #718096; margin-top: 4px; }
+.stat-value { font-size:28px; font-weight:700; color:#1D9E75; }
+.stat-label { font-size:13px; color:#718096; margin-top:4px; }
+
 .upload-area {
-    border: 2px dashed #2d3748;
-    border-radius: 12px;
-    padding: 60px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: #141722;
+    border:2px dashed #2d3748;
+    border-radius:12px;
+    padding:60px;
+    text-align:center;
+    cursor:pointer;
+    transition:all 0.2s;
+    background:#141722;
 }
-.upload-area:hover { border-color: #1D9E75; background: #0d1f18; }
-.upload-area.dragging { border-color: #1D9E75; background: #0d1f18; }
-.upload-icon { font-size: 48px; margin-bottom: 16px; }
-.upload-text { color: #718096; font-size: 15px; }
-.upload-text span { color: #1D9E75; }
+.upload-area:hover,
+.upload-area.dragging { border-color:#1D9E75; background:#0d1f18; }
+.upload-icon { font-size:48px; margin-bottom:16px; }
+.upload-text { color:#718096; font-size:15px; }
+.upload-text span { color:#1D9E75; }
+
 #preview-img {
-    max-width: 300px;
-    max-height: 300px;
-    border-radius: 8px;
-    margin: 16px auto;
-    display: none;
-    border: 1px solid #2d3748;
+    max-width:300px;
+    max-height:300px;
+    border-radius:8px;
+    margin:16px auto;
+    display:none;
+    border:1px solid #2d3748;
 }
+
+.btn-row {
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    margin-top:16px;
+}
+
 .result-card {
-    background: #0d3d2e;
-    border: 1px solid #1D9E75;
-    border-radius: 12px;
-    padding: 24px;
-    display: none;
-    margin-top: 20px;
+    background:#0d3d2e;
+    border:1px solid #1D9E75;
+    border-radius:12px;
+    padding:24px;
+    display:none;
+    margin-top:20px;
 }
-.pred-label { font-size: 13px; color: #9ae6b4; margin-bottom: 6px; }
-.pred-value { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 8px; }
-.pred-desc { font-size: 14px; color: #68d391; margin-bottom: 20px; }
-.prob-bar-wrap { margin-bottom: 12px; }
-.prob-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-.prob-label span:first-child { color: #a0aec0; }
-.prob-label span:last-child { color: #1D9E75; font-weight: 600; }
-.prob-bar { height: 8px; background: #2d3748; border-radius: 4px; overflow: hidden; }
-.prob-fill { height: 100%; background: #1D9E75; border-radius: 4px; transition: width 0.5s; }
+.pred-label { font-size:13px; color:#9ae6b4; margin-bottom:6px; }
+.pred-value { font-size:28px; font-weight:700; color:#fff; margin-bottom:8px; }
+.pred-desc { font-size:14px; color:#68d391; margin-bottom:20px; }
+
+.prob-bar-wrap { margin-bottom:12px; }
+.prob-label {
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:4px;
+}
+.prob-label span:first-child { color:#a0aec0; }
+.prob-label span:last-child { color:#1D9E75; font-weight:600; }
+.prob-bar { height:8px; background:#2d3748; border-radius:4px; overflow:hidden; }
+.prob-fill { height:100%; background:#1D9E75; border-radius:4px; transition:width 0.6s; }
+
+.explain-card {
+    border:1px solid #534AB7;
+    border-radius:12px;
+    padding:24px;
+    background:#1a1d2e;
+    display:none;
+    margin-top:20px;
+}
+.explain-title {
+    font-size:16px;
+    font-weight:600;
+    color:#fff;
+    margin-bottom:4px;
+}
+.explain-subtitle {
+    font-size:13px;
+    color:#718096;
+    margin-bottom:20px;
+}
+.xai-section-title {
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:6px;
+}
+.xai-section-desc {
+    font-size:12px;
+    color:#718096;
+    margin-bottom:12px;
+    line-height:1.6;
+}
+.xai-img {
+    max-width:100%;
+    border-radius:8px;
+    border:1px solid #2d3748;
+    display:none;
+}
+
+.loading {
+    display:none;
+    text-align:center;
+    padding:24px;
+    color:#718096;
+    font-size:14px;
+}
+.loading-spinner {
+    font-size:28px;
+    display:block;
+    margin-bottom:8px;
+    animation:spin 2s linear infinite;
+}
+@keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+
 .error-card {
-    background: #3d0d0d;
-    border: 1px solid #E24B4A;
-    border-radius: 12px;
-    padding: 16px 24px;
-    color: #fc8181;
-    display: none;
-    margin-top: 20px;
+    background:#3d0d0d;
+    border:1px solid #E24B4A;
+    border-radius:12px;
+    padding:16px 24px;
+    color:#fc8181;
+    display:none;
+    margin-top:20px;
 }
-.loading { display: none; text-align: center; padding: 20px; color: #718096; }
 </style>
 {% endblock %}
 
@@ -79,9 +148,10 @@
     <p>Upload an MRI scan — our federated learning model will classify it</p>
 </div>
 
+<!-- Stats -->
 <div class="stats-row">
     <div class="stat-card">
-        <div class="stat-value">93.71%</div>
+        <div class="stat-value">95.02%</div>
         <div class="stat-label">FL Accuracy</div>
     </div>
     <div class="stat-card">
@@ -93,66 +163,156 @@
         <div class="stat-label">Hospital Clients</div>
     </div>
     <div class="stat-card">
-        <div class="stat-value">10</div>
+        <div class="stat-value">20</div>
         <div class="stat-label">FL Rounds</div>
     </div>
 </div>
 
+<!-- Upload card -->
 <div class="card">
     <p class="card-title">Upload MRI Scan</p>
+
     <div class="upload-area" id="upload-area"
          onclick="document.getElementById('file-input').click()"
          ondragover="handleDragOver(event)"
          ondragleave="handleDragLeave(event)"
          ondrop="handleDrop(event)">
         <div class="upload-icon">🧬</div>
-        <p class="upload-text">Drag & drop your MRI scan here or <span>browse files</span></p>
-        <p style="color:#4a5568;font-size:13px;margin-top:8px;">Supports JPG, PNG</p>
+        <p class="upload-text">
+            Drag & drop your MRI scan here or <span>browse files</span>
+        </p>
+        <p style="color:#4a5568;font-size:13px;margin-top:8px;">
+            Supports JPG, PNG — Brain MRI scans only
+        </p>
     </div>
+
     <input type="file" id="file-input" accept="image/*"
            style="display:none" onchange="handleFileSelect(event)">
+
     <img id="preview-img" alt="MRI Preview">
-    <div style="text-align:center;margin-top:16px;">
-        <button class="btn btn-primary" onclick="predict()"
-                id="predict-btn" style="display:none;">
-            🔍 Analyse MRI Scan
+
+    <!-- Buttons -->
+    <div class="btn-row" id="btn-row" style="display:none;">
+        <button class="btn btn-primary" id="predict-btn" onclick="runPredict()">
+            🔍 Analyse MRI
+        </button>
+        <button class="btn" id="explain-btn" onclick="runExplain()"
+                style="background:#534AB7;color:#fff;">
+            🧠 Explain Decision
         </button>
     </div>
-    <div class="loading" id="loading">⏳ Analysing MRI scan...</div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <span class="loading-spinner">⚙️</span>
+        <span id="loading-text">Processing...</span>
+    </div>
+
+    <!-- Prediction result -->
     <div class="result-card" id="result-card">
         <p class="pred-label">PREDICTION</p>
         <p class="pred-value" id="pred-class"></p>
         <p class="pred-desc" id="pred-desc"></p>
-        <p class="pred-label">CONFIDENCE: <span id="pred-conf"
-           style="color:#fff;font-weight:700;"></span></p>
+        <p class="pred-label">
+            CONFIDENCE:
+            <span id="pred-conf" style="color:#fff;font-weight:700;"></span>
+        </p>
         <div style="margin-top:20px;">
-            <p class="pred-label" style="margin-bottom:12px;">ALL CLASS PROBABILITIES</p>
+            <p class="pred-label" style="margin-bottom:12px;">
+                ALL CLASS PROBABILITIES
+            </p>
             <div id="prob-bars"></div>
         </div>
     </div>
+
+    <!-- XAI explanation card -->
+    <div class="explain-card" id="explain-card">
+        <p class="explain-title">🧠 Model Explanation (XAI)</p>
+        <p class="explain-subtitle">
+            Visual explanation of why the model made this prediction
+        </p>
+
+        <!-- GradCAM -->
+        <div style="margin-bottom:24px;">
+            <p class="xai-section-title" style="color:#9f7aea;">
+                📍 GradCAM — Attention Heatmap
+            </p>
+            <p class="xai-section-desc">
+                Shows <strong style="color:#fff;">where</strong> the model looked
+                in the MRI scan to make its decision.<br>
+                <span style="color:#fc8181;">■ Red</span> = high attention &nbsp;|&nbsp;
+                <span style="color:#63b3ed;">■ Blue</span> = low attention
+            </p>
+            <img id="gradcam-img" class="xai-img" alt="GradCAM Heatmap">
+            <p id="gradcam-error"
+               style="color:#fc8181;font-size:13px;display:none;"></p>
+        </div>
+
+        <hr style="border-color:#2d3748;margin:20px 0;">
+
+        <!-- SHAP -->
+        <div>
+            <p class="xai-section-title" style="color:#63b3ed;">
+                📊 SHAP — Pixel Contribution Map
+            </p>
+            <p class="xai-section-desc">
+                Shows <strong style="color:#fff;">which pixels</strong> drove
+                the prediction using Shapley values from game theory.<br>
+                <span style="color:#fc8181;">■ Red</span> = supports prediction
+                &nbsp;|&nbsp;
+                <span style="color:#63b3ed;">■ Blue</span> = opposes prediction
+            </p>
+            <img id="shap-img" class="xai-img" alt="SHAP Explanation">
+            <p id="shap-error"
+               style="color:#fc8181;font-size:13px;display:none;"></p>
+        </div>
+    </div>
+
+    <!-- Error -->
     <div class="error-card" id="error-card">
         ❌ <span id="error-msg"></span>
     </div>
 </div>
 
+<!-- Tumor classes -->
 <div class="card">
     <p class="card-title">Tumor Classes</p>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
-        <div style="padding:12px;background:#141722;border-radius:8px;border:1px solid #2d3748;">
-            <p style="color:#fc8181;font-weight:600;margin-bottom:4px;">🔴 Glioma</p>
-            <p style="font-size:13px;color:#718096;">Tumor in glial cells — most common brain tumor type</p>
+        <div style="padding:14px;background:#141722;border-radius:8px;
+                    border:1px solid #2d3748;">
+            <p style="color:#fc8181;font-weight:600;margin-bottom:4px;">
+                🔴 Glioma
+            </p>
+            <p style="font-size:13px;color:#718096;">
+                Tumor in glial cells — most common brain tumor type
+            </p>
         </div>
-        <div style="padding:12px;background:#141722;border-radius:8px;border:1px solid #2d3748;">
-            <p style="color:#f6ad55;font-weight:600;margin-bottom:4px;">🟠 Meningioma</p>
-            <p style="font-size:13px;color:#718096;">Tumor on brain membranes — usually slow growing</p>
+        <div style="padding:14px;background:#141722;border-radius:8px;
+                    border:1px solid #2d3748;">
+            <p style="color:#f6ad55;font-weight:600;margin-bottom:4px;">
+                🟠 Meningioma
+            </p>
+            <p style="font-size:13px;color:#718096;">
+                Tumor on brain membranes — usually slow growing
+            </p>
         </div>
-        <div style="padding:12px;background:#141722;border-radius:8px;border:1px solid #2d3748;">
-            <p style="color:#68d391;font-weight:600;margin-bottom:4px;">🟢 No Tumor</p>
-            <p style="font-size:13px;color:#718096;">No tumor detected in the MRI scan</p>
+        <div style="padding:14px;background:#141722;border-radius:8px;
+                    border:1px solid #2d3748;">
+            <p style="color:#68d391;font-weight:600;margin-bottom:4px;">
+                🟢 No Tumor
+            </p>
+            <p style="font-size:13px;color:#718096;">
+                No tumor detected in the MRI scan
+            </p>
         </div>
-        <div style="padding:12px;background:#141722;border-radius:8px;border:1px solid #2d3748;">
-            <p style="color:#63b3ed;font-weight:600;margin-bottom:4px;">🔵 Pituitary</p>
-            <p style="font-size:13px;color:#718096;">Tumor in pituitary gland — affects hormones</p>
+        <div style="padding:14px;background:#141722;border-radius:8px;
+                    border:1px solid #2d3748;">
+            <p style="color:#63b3ed;font-weight:600;margin-bottom:4px;">
+                🔵 Pituitary
+            </p>
+            <p style="font-size:13px;color:#718096;">
+                Tumor in pituitary gland — affects hormones
+            </p>
         </div>
     </div>
 </div>
@@ -162,6 +322,7 @@
 <script>
 let selectedFile = null;
 
+// ── Drag & Drop ──────────────────────────
 function handleDragOver(e) {
     e.preventDefault();
     document.getElementById('upload-area').classList.add('dragging');
@@ -179,6 +340,8 @@ function handleFileSelect(e) {
     const file = e.target.files[0];
     if (file) loadFile(file);
 }
+
+// ── Load selected file ───────────────────
 function loadFile(file) {
     selectedFile = file;
     const reader = new FileReader();
@@ -186,51 +349,130 @@ function loadFile(file) {
         const img = document.getElementById('preview-img');
         img.src = e.target.result;
         img.style.display = 'block';
-        document.getElementById('predict-btn').style.display = 'inline-block';
-        document.getElementById('result-card').style.display = 'none';
-        document.getElementById('error-card').style.display = 'none';
+        document.getElementById('btn-row').style.display = 'flex';
+        resetResults();
     };
     reader.readAsDataURL(file);
 }
-async function predict() {
+
+// ── Reset result panels ──────────────────
+function resetResults() {
+    document.getElementById('result-card').style.display   = 'none';
+    document.getElementById('explain-card').style.display  = 'none';
+    document.getElementById('error-card').style.display    = 'none';
+    document.getElementById('gradcam-img').style.display   = 'none';
+    document.getElementById('shap-img').style.display      = 'none';
+    document.getElementById('gradcam-error').style.display = 'none';
+    document.getElementById('shap-error').style.display    = 'none';
+}
+
+// ── Show loading state ───────────────────
+function setLoading(text) {
+    document.getElementById('loading').style.display      = 'block';
+    document.getElementById('loading-text').textContent   = text;
+    document.getElementById('btn-row').style.display      = 'none';
+}
+function clearLoading() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('btn-row').style.display = 'flex';
+}
+
+// ── Render prediction result ─────────────
+function showResult(data) {
+    document.getElementById('pred-class').textContent = data.prediction;
+    document.getElementById('pred-conf').textContent  = data.confidence + '%';
+    document.getElementById('pred-desc').textContent  = data.description;
+
+    const barsDiv = document.getElementById('prob-bars');
+    barsDiv.innerHTML = '';
+    for (const [cls, prob] of Object.entries(data.all_probabilities)) {
+        barsDiv.innerHTML += `
+            <div class="prob-bar-wrap">
+                <div class="prob-label">
+                    <span>${cls}</span><span>${prob}%</span>
+                </div>
+                <div class="prob-bar">
+                    <div class="prob-fill" style="width:${prob}%"></div>
+                </div>
+            </div>`;
+    }
+    document.getElementById('result-card').style.display = 'block';
+}
+
+// ── Analyse only ─────────────────────────
+async function runPredict() {
     if (!selectedFile) return;
-    document.getElementById('loading').style.display = 'block';
-    document.getElementById('predict-btn').style.display = 'none';
-    document.getElementById('result-card').style.display = 'none';
-    document.getElementById('error-card').style.display = 'none';
+    resetResults();
+    setLoading('Analysing MRI scan...');
+
     const formData = new FormData();
     formData.append('file', selectedFile);
+
     try {
-        const response = await fetch('/predict', { method: 'POST', body: formData });
-        const data = await response.json();
+        const res  = await fetch('/predict', { method:'POST', body:formData });
+        const data = await res.json();
         if (data.error) {
-            document.getElementById('error-msg').textContent = data.error;
+            document.getElementById('error-msg').textContent  = data.error;
             document.getElementById('error-card').style.display = 'block';
         } else {
-            document.getElementById('pred-class').textContent = data.prediction;
-            document.getElementById('pred-conf').textContent = data.confidence + '%';
-            document.getElementById('pred-desc').textContent = data.description;
-            const barsDiv = document.getElementById('prob-bars');
-            barsDiv.innerHTML = '';
-            for (const [cls, prob] of Object.entries(data.all_probabilities)) {
-                barsDiv.innerHTML += `
-                    <div class="prob-bar-wrap">
-                        <div class="prob-label">
-                            <span>${cls}</span><span>${prob}%</span>
-                        </div>
-                        <div class="prob-bar">
-                            <div class="prob-fill" style="width:${prob}%"></div>
-                        </div>
-                    </div>`;
-            }
-            document.getElementById('result-card').style.display = 'block';
+            showResult(data);
         }
     } catch(e) {
-        document.getElementById('error-msg').textContent = 'Server error — please try again';
+        document.getElementById('error-msg').textContent    = 'Server error: ' + e.message;
         document.getElementById('error-card').style.display = 'block';
     }
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('predict-btn').style.display = 'inline-block';
+    clearLoading();
+}
+
+// ── Explain (GradCAM + SHAP) ─────────────
+async function runExplain() {
+    if (!selectedFile) return;
+    resetResults();
+    setLoading('Generating GradCAM + SHAP explanations (30-60 seconds)...');
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+        const res  = await fetch('/explain', { method:'POST', body:formData });
+        const data = await res.json();
+
+        if (data.error) {
+            document.getElementById('error-msg').textContent    = data.error;
+            document.getElementById('error-card').style.display = 'block';
+        } else {
+            // Show prediction
+            showResult(data);
+
+            // Show GradCAM
+            if (data.gradcam) {
+                const img     = document.getElementById('gradcam-img');
+                img.src       = 'data:image/png;base64,' + data.gradcam;
+                img.style.display = 'block';
+            } else if (data.gradcam_error) {
+                const el = document.getElementById('gradcam-error');
+                el.textContent    = 'GradCAM error: ' + data.gradcam_error;
+                el.style.display  = 'block';
+            }
+
+            // Show SHAP
+            if (data.shap) {
+                const img     = document.getElementById('shap-img');
+                img.src       = 'data:image/png;base64,' + data.shap;
+                img.style.display = 'block';
+            } else if (data.shap_error) {
+                const el = document.getElementById('shap-error');
+                el.textContent    = 'SHAP error: ' + data.shap_error;
+                el.style.display  = 'block';
+            }
+
+            document.getElementById('explain-card').style.display = 'block';
+        }
+    } catch(e) {
+        document.getElementById('error-msg').textContent    = 'Explanation failed: ' + e.message;
+        document.getElementById('error-card').style.display = 'block';
+    }
+    clearLoading();
 }
 </script>
 {% endblock %}
